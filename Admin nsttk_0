@@ -1,0 +1,146 @@
+-- NSTTK_0 - EXECUTE ALL COMMANDS PANEL
+
+local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
+local LocalPlayer = Players.LocalPlayer
+
+-- enviar chat
+local function SendChat(msg)
+	if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+		TextChatService.TextChannels.RBXGeneral:SendAsync(msg)
+	else
+		game.ReplicatedStorage.DefaultChatSystemChatEvents
+			.SayMessageRequest:FireServer(msg,"All")
+	end
+end
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "NSTTK_0_ADMIN"
+gui.Parent = game.CoreGui
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,380,0,340)
+frame.Position = UDim2.new(0.5,-190,0.5,-170)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Active = true
+frame.Draggable = true
+
+-- título
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundColor3 = Color3.fromRGB(90,120,140)
+title.Text = "NSTTK_0 ADMIN"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+
+-- fechar
+local close = Instance.new("TextButton", frame)
+close.Size = UDim2.new(0,40,0,40)
+close.Position = UDim2.new(1,-40,0,0)
+close.Text = "X"
+close.BackgroundColor3 = Color3.fromRGB(160,50,50)
+close.TextColor3 = Color3.new(1,1,1)
+close.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+-- selecionado
+local selectedPlayerUsername = nil
+
+-- container dos botões
+local listFrame = Instance.new("Frame", frame)
+listFrame.Position = UDim2.new(0,0,0,45)
+listFrame.Size = UDim2.new(1,0,0,190)
+listFrame.BackgroundTransparency = 1
+
+-- limpar lista
+local function ClearList()
+	for _,v in ipairs(listFrame:GetChildren()) do
+		if v:IsA("TextButton") then
+			v:Destroy()
+		end
+	end
+end
+
+-- criar lista
+local function RefreshPlayers()
+	ClearList()
+	local y = 0
+
+	for _,plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer then
+			local btn = Instance.new("TextButton", listFrame)
+			btn.Size = UDim2.new(0,320,0,28)
+			btn.Position = UDim2.new(0,30,0,y)
+			
+			-- 👇 MOSTRA O NICK
+			btn.Text = plr.DisplayName
+			btn.Name = plr.Name -- nome real guardado
+			
+			btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+			btn.TextColor3 = Color3.new(1,1,1)
+			btn.Font = Enum.Font.Gotham
+			btn.TextSize = 13
+
+			btn.MouseButton1Click:Connect(function()
+				selectedPlayerUsername = plr.Name -- 👈 nome real
+				title.Text = "NSTTK_0 → "..plr.DisplayName
+			end)
+
+			y += 32
+		end
+	end
+end
+
+-- atualizar ao entrar/sair
+Players.PlayerAdded:Connect(RefreshPlayers)
+Players.PlayerRemoving:Connect(RefreshPlayers)
+
+RefreshPlayers()
+
+-- comandos
+local AllCommands = {
+	";rocket",
+	";ragdoll",
+	";balloon",
+	";inverse",
+	";nightvision",
+	";jail",
+	";tiny",
+	";jumpscare",
+	";morph"
+}
+
+-- executar comandos
+local exec = Instance.new("TextButton", frame)
+exec.Size = UDim2.new(0,320,0,38)
+exec.Position = UDim2.new(0,30,0,240)
+exec.Text = "EXECUTAR COMANDOS"
+exec.BackgroundColor3 = Color3.fromRGB(180,60,60)
+exec.TextColor3 = Color3.new(1,1,1)
+exec.Font = Enum.Font.GothamBold
+exec.TextSize = 14
+
+exec.MouseButton1Click:Connect(function()
+	if not selectedPlayerUsername then return end
+	for _,cmd in ipairs(AllCommands) do
+		SendChat(cmd.." "..selectedPlayerUsername)
+		task.wait(0.15)
+	end
+end)
+
+-- auto disconnect
+local kickBtn = Instance.new("TextButton", frame)
+kickBtn.Size = UDim2.new(0,320,0,34)
+kickBtn.Position = UDim2.new(0,30,0,285)
+kickBtn.Text = "AUTO DISCONNECT"
+kickBtn.BackgroundColor3 = Color3.fromRGB(120,0,0)
+kickBtn.TextColor3 = Color3.new(1,1,1)
+kickBtn.Font = Enum.Font.GothamBold
+kickBtn.TextSize = 14
+
+kickBtn.MouseButton1Click:Connect(function()
+	LocalPlayer:Kick("NSTTK_0 | Desconectado manualmente")
+end)
